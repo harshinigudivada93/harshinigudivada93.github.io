@@ -1,5 +1,5 @@
 /* colours of the 3D scenes */
-const LOOK={"bg":"#1b2033","c":["#ffffff","#aab6e6","#6573b8","#3b4470","#ff5a68","#ffb862"],"tone":["#262d49","#2c3455","#343d63","#404a76"],"lit":["#b0404f","#8d3644","#5c6bb0"],"grid":"#3a4468","line":"#d5dcf7"};
+const LOOK={"bg":"#0a1428","c":["#ffffff","#a9c2ec","#4a6fb5","#243a68","#4d94ff","#5fc3dc"],"tone":["#101e3a","#142646","#183055","#1e3a66"],"lit":["#2f62b0","#24508f","#2c7f96"],"grid":"#223864","line":"#c5d6f5"};
 
 {
 const $=i=>document.getElementById(i),K=['var(--k1)','var(--k2)','var(--k3)','var(--k4)','var(--k5)','var(--k1)'];
@@ -190,7 +190,7 @@ const draw=t=>{
  field.instanceMatrix.needsUpdate=true;
  fl.forEach((f,i)=>{const y=((f.y+sc*.004*f.s+t*.00012*f.s)%15+15)%15-3.5;o.position.set(f.x,y,f.z);o.rotation.set(f.a+t*.00013,f.b+t*.00017,0);o.scale.setScalar(f.s);o.updateMatrix();sheets.setMatrixAt(i,o.matrix)});
  sheets.instanceMatrix.needsUpdate=true;
- cv.style.opacity=(.85-.47*Math.min(1,sc/(innerHeight*.8)));
+ cv.style.opacity=(.75-.4*Math.min(1,sc/(innerHeight*.8)));
  cam.position.set(cx*2.2,1.7-cy*.9,9);cam.lookAt(cx*.6,-.4,-8);gl.render(scene,cam)};
 const size=()=>{gl.setPixelRatio(Math.min(devicePixelRatio,small?1:1.5));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(still)draw(0)};
 addEventListener('resize',size);size();
