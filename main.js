@@ -1,8 +1,5 @@
-/* colours of the 3D scenes */
-const LOOK={"bg":"#0a1428","c":["#ffffff","#a9c2ec","#4a6fb5","#243a68","#4d94ff","#5fc3dc"],"tone":["#101e3a","#142646","#183055","#1e3a66"],"lit":["#2f62b0","#24508f","#2c7f96"],"grid":"#223864","line":"#c5d6f5"};
-
 {
-const $=i=>document.getElementById(i),K=['var(--k1)','var(--k2)','var(--k3)','var(--k4)','var(--k5)','var(--k1)'];
+const $=i=>document.getElementById(i),K=['#8fdcf2','#ffb48f','#9fe3c4','#f3d08a'];
 const cases=[
 {t:'Clinical documentation assistant',m:'Healthcare, 2024 to present',
  w:'Reviewers need evidence for Medicare risk adjustment coding, and it is spread across encounter notes and lab results. I led development of an agentic assistant that finds the evidence, drafts summaries and cites its sources.',
@@ -40,162 +37,78 @@ const cases=[
  ['Governance','MLflow Model Registry with lineage and documented reviewer sign-off.'],
  ['Operations','SageMaker serving, with Airflow handling retraining and champion-challenger comparison.']],
  k:'Python, XGBoost, scikit-learn, TensorFlow, PySpark, SageMaker, MLflow, Airflow, Jenkins'}];
-$('cases').innerHTML=cases.map((c,n)=>`<article class="card case" style="--k:${K[n]}"><div><p class="tag">${c.m.split(',')[0]}</p><h3>${c.t}</h3><p class="meta">${c.m.split(', ')[1].replace(/^./,x=>x.toUpperCase())}</p><p class="why">${c.w}</p><p class="result">${c.r}</p>
-<div class="model" aria-hidden="true"><div class="iso">${c.s.map((s,i)=>`<div class="slab" data-i="${i}" style="--z:${(2-i)*62}px"><span>${i+1}</span></div>`).reverse().join('')}</div></div></div>
-<div><ol class="steps">${c.s.map((s,i)=>`<li><button type="button" data-i="${i}"><i>${i+1}</i><span><b>${s[0]}</b><small>${s[1]}</small></span></button></li>`).join('')}</ol><p class="tools"><b>Built with</b> ${c.k}</p></div></article>`).join('');
+const chips=t=>`<div class="chips">${t.split(', ').map(x=>`<span>${x}</span>`).join('')}</div>`;
+$('cases').innerHTML=cases.map((c,n)=>`<article class="card case" style="--k:${K[n]}">
+<div class="model" aria-hidden="true"><div class="iso">${c.s.map((s,i)=>`<div class="slab" data-i="${i}" style="--z:${(2-i)*48}px"></div>`).reverse().join('')}</div></div>
+<div class="layers" role="group" aria-label="Architecture layers">${c.s.map((s,i)=>`<button type="button" data-i="${i}" aria-label="${s[0]}">${i+1}</button>`).join('')}</div>
+<p class="step" aria-live="polite"></p>
+<p class="tag">${c.m}</p><h3>${c.t}</h3><p class="why">${c.w}</p><p class="result">${c.r}</p>${chips(c.k)}</article>`).join('');
 const live=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches;
-const at=(e,el)=>{const r=el.getBoundingClientRect();return[(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5]};
 document.querySelectorAll('.case').forEach((c,n)=>{
- const pick=i=>c.querySelectorAll('[data-i]').forEach(e=>{const on=e.dataset.i==i;e.classList.toggle('on',on);if(e.tagName=='BUTTON')e.setAttribute('aria-pressed',on)});
+ const text=c.querySelector('.step'),iso=c.querySelector('.iso');
+ const pick=i=>{c.querySelectorAll('[data-i]').forEach(e=>{const on=e.dataset.i==i;e.classList.toggle('on',on);if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on)});
+  const b=document.createElement('b');b.textContent=cases[n].s[i][0];text.replaceChildren(b,cases[n].s[i][1])};
  c.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(b.dataset.i)});
  pick([2,1,2,4][n]);
- const iso=c.querySelector('.iso');
- if(live)c.addEventListener('pointermove',e=>{const[x,y]=at(e,c);iso.style.setProperty('--rz',-45+x*22+'deg');iso.style.setProperty('--rx',58-y*10+'deg')});
+ if(live)c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();iso.style.setProperty('--rz',-45+((e.clientX-r.left)/r.width-.5)*40+'deg');iso.style.setProperty('--rx',60-((e.clientY-r.top)/r.height-.5)*14+'deg')});
 });
-const jobs=[
-['May 2024 to present','Senior AI Engineer (Full Stack)','Healthcare company, Georgia','Leads agentic AI for clinical documentation: model selection, retrieval, multi-agent workflows, evaluation and deployment on AWS. Fine-tunes open-weight clinical models with LoRA and QLoRA, and uses small language models for high-volume note classification.'],
-['Jul 2021 to Apr 2024','Senior AI/ML Engineer','State government agency, Minnesota','Built AI services on Azure for benefits, licensing and case management, including document processing, semantic search and a generative AI policy assistant.'],
-['Apr 2019 to Jun 2021','Machine Learning Engineer','Global bank, Pennsylvania','Delivered risk analytics, anomaly detection for AML and fraud monitoring, and NLP for trade exceptions, with full MLOps and model governance on AWS.'],
-['Aug 2017 to Mar 2019','Data Science Engineer','Global retail and restaurant brand, Washington','Built demand forecasting, churn and offer models for the loyalty program and mobile ordering, and designed A/B tests that informed national rollouts.'],
-['Jul 2015 to Jul 2017','Python Developer','Biopharmaceutical company, Bengaluru','Developed REST APIs, ETL jobs and relational databases for manufacturing, quality and laboratory systems under cGMP and 21 CFR Part 11.']];
 const sk={'Generative AI and agents':'Claude, GPT-4, Llama, Mistral Large, Amazon Nova, LangGraph, LangChain, AWS Strands Agents, Semantic Kernel, Model Context Protocol',
 'Retrieval and search':'Advanced RAG, hybrid search, reranking, LlamaIndex, Haystack, Pinecone, pgvector, OpenSearch, Elasticsearch, FAISS',
 'Fine-tuning and evaluation':'PEFT, LoRA, QLoRA, quantization, RLHF, Ragas, TruLens, golden datasets, LLM-as-a-judge',
 'Machine learning and data':'scikit-learn, XGBoost, TensorFlow, Hugging Face Transformers, PySpark, SQL, Pandas',
 'Cloud':'AWS Bedrock, Bedrock AgentCore, SageMaker, Amazon EKS, AWS Lambda, Azure OpenAI, Azure Machine Learning, AKS, Azure Functions, Azure Data Factory',
 'Engineering and operations':'Python, TypeScript, FastAPI, Flask, Docker, Kubernetes, CI/CD, MLflow, Airflow, CloudWatch, OpenTelemetry, pytest'};
-$('sk').innerHTML=Object.entries(sk).map(([a,b],n)=>`<div class="card" style="--k:${K[n]}"><dt>${a}</dt><dd>${b.split(', ').map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</dd></div>`).join('');
-$('jobs').innerHTML=jobs.map((j,n)=>`<article class="card job" style="--k:${K[n]}"><time>${j[0]}</time><div><h3>${j[1]}</h3><p class="org">${j[2]}</p><p class="d">${j[3]}</p></div></article>`).join('')+`<article class="card job" style="--k:var(--k1)"><time>Education</time><div><h3>Bachelor’s in Information Technology</h3><p class="org">Sathyabama Institute of Science and Technology</p></div></article>`;
-const uses=['Claude, Amazon Nova, LangGraph, LangChain, AWS Strands Agents, Model Context Protocol, Advanced RAG, hybrid search, reranking, LlamaIndex, Pinecone, pgvector, OpenSearch, PEFT, LoRA, QLoRA, quantization, RLHF, Ragas, TruLens, golden datasets, LLM-as-a-judge, AWS Bedrock, Bedrock AgentCore, SageMaker, Amazon EKS, Python, TypeScript, FastAPI, Docker, Kubernetes, CI/CD, CloudWatch, OpenTelemetry',
-'GPT-4, Semantic Kernel, Azure OpenAI, AKS, Python, Flask, Docker, Kubernetes, CI/CD',
-'Hugging Face Transformers, Azure Machine Learning, Azure Functions, Python, MLflow',
-'scikit-learn, XGBoost, TensorFlow, PySpark, Pandas, SageMaker, Python, Docker, CI/CD, MLflow, Airflow, CloudWatch, pytest'].map(x=>x.split(', '));
-$('sk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- $('sk').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
- const t=b.textContent,hit=cases.filter((c,i)=>uses[i].includes(t));
- $('used').textContent=t+': '+(hit.length?hit.map(c=>c.t).join(', '):'not featured in these four case studies')});
-/* the scene panel leans toward the pointer */
-if(live)for(const el of[$('panel')]){const m=el.id?5:9;
- el.addEventListener('pointermove',e=>{if(e.buttons)return;const[x,y]=at(e,el);el.style.transform=`perspective(1100px) rotateY(${x*m}deg) rotateX(${-y*m}deg)`});
- el.addEventListener('pointerleave',()=>el.style.transform='')}
+$('sk').innerHTML=Object.entries(sk).map(([a,b])=>`<div class="card"><h3>${a}</h3>${chips(b)}</div>`).join('');
+const jobs=[
+['May 2024 to present','Senior AI Engineer (Full Stack)','Healthcare company, Georgia',['Lead an agentic clinical documentation assistant on AWS Bedrock with LangGraph and Strands agents.','Build MCP servers that give agents audited, PHI-safe access to EHR lookup, code search and payer policy tools.','Gate every release on faithfulness, relevance and hallucination scores from golden datasets.']],
+['Jul 2021 to Apr 2024','Senior AI/ML Engineer','State government agency, Minnesota',['Introduced a GPT-4 policy assistant that gives caseworkers cited answers to eligibility questions.','Built event-driven document intake with OCR and classification, reducing case backlog and manual handoffs.','Protected resident data with single sign-on, role-based access, masking and audit logging.']],
+['Apr 2019 to Jun 2021','Machine Learning Engineer','Global bank, Pennsylvania',['Delivered a risk analytics platform for early detection of trade settlement failures.','Cut model release cycles from several weeks to 3 days with automated retraining and scoring.','Trained autoencoders that flag unusual payment patterns for AML and fraud monitoring.']],
+['Aug 2017 to Mar 2019','Data Science Engineer','Global retail and restaurant brand, Washington',['Built store-level demand forecasts that supported inventory and labor planning.','Modeled customer churn and offer response for the loyalty program, and ran A/B tests for national rollouts.']],
+['Jul 2015 to Jul 2017','Python Developer','Biopharmaceutical company, Bengaluru',['Built REST APIs and ETL jobs for manufacturing, quality and laboratory systems.','Enforced validation rules and audit trails for GxP and 21 CFR Part 11 compliance.']]];
+$('jobs').innerHTML=jobs.map(j=>`<li class="job"><time>${j[0]}</time><div><h3>${j[1]}</h3><p class="org">${j[2]}</p><ul>${j[3].map(x=>`<li>${x}</li>`).join('')}</ul></div></li>`).join('')+'<li class="job"><time>Education</time><div><h3>Bachelor’s in Information Technology</h3><p class="org">Sathyabama Institute of Science and Technology</p></div></li>';
 }
 
 {
-/* 900 tiles rearrange into four stages of an AI system. */
-const stages=[['Documents','Clinical notes, policy manuals and trade messages arrive as unstructured pages.'],
-['Retrieval','Each passage is placed by meaning. A question pulls in its closest matches.'],
-['Agents','A supervising agent passes work to specialists that retrieve, draft and check.'],
-['Deployment','Evaluated releases ship as containers that can be traced and monitored.']];
-const box=document.getElementById('scene'),bar=document.getElementById('stages'),cap=document.getElementById('cap');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let stage=0,since=0,auto=!calm,show=()=>{};
-bar.innerHTML=stages.map((s,i)=>`<button type="button" data-s="${i}">${s[0]}</button>`).join('');
-const go=i=>{stage=i;cap.textContent=stages[i][1];[...bar.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));show()};
-bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b){auto=false;cap.setAttribute('aria-live','polite');go(+b.dataset.s)}});
-if(auto)cap.setAttribute('aria-live','off');
-go(0);
-let gl=null;
+/* 3D neural network: signals enter on the left, pass through each layer and leave as one answer */
+let gl=null;const small=innerWidth<820,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 try{if(window.THREE)gl=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){}
 if(gl){
-const T=THREE,N=900,P=.26,V=(x,y,z)=>new T.Vector3(x,y,z),Z=V(0,0,1);
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,g=()=>rnd()+rnd()+rnd()-1.5;
-const C={w:new T.Color('#ffffff'),s:new T.Color('#aab6e6'),m:new T.Color('#6573b8'),d:new T.Color('#3b4470'),a:new T.Color('#ff5a68'),v:new T.Color('#ffb862')};
-const paint=()=>LOOK.c.forEach((x,i)=>C['wsmdav'[i]].set(x));paint();
-const face=n=>new T.Quaternion().setFromUnitVectors(Z,n.clone().normalize());
-const sets=[[],[],[],[]],links=[null,[],[],null];
-/* documents: three pages of 15 by 20 tiles */
-for(let p=0;p<3;p++)for(let r=0;r<20;r++)for(let c=0;c<15;c++){
- const len=[0,0,9,0,13,13,11,0,13,12,13,7,0,13,13,10,0,6,0,0][r],text=len&&c>0&&c<=len;
- sets[0].push({p:V((c-7)*P+(p-1)*1.0,(9.5-r)*P-(p-1)*.35,(1-p)*1.25*-1),q:new T.Quaternion(),s:1,
- c:text?(r===2?C.a:p===2?C.d:p===1?C.m:C.s):[C.v,C.s,C.w][p]});}
-/* retrieval: clusters around a query */
-const cent=[V(-2.6,1.3,.4),V(2.5,1.6,-.6),V(-2.1,-1.7,-.8),V(2.7,-1.3,.7),V(.2,2.3,-1.6),V(.4,-2.3,1.1)];
-for(let i=0;i<N;i++){
- if(i<50){const a=i*2.4,y=1-(i+.5)/25,r=Math.sqrt(1-y*y);const n=V(Math.cos(a)*r,y,Math.sin(a)*r);sets[1].push({p:n.clone().multiplyScalar(.42),q:face(n),s:.8,c:C.w});continue}
- const k=cent[i%6],n=V(g(),g(),g()),hit=i>=50&&i<62;
- const pos=k.clone().add(V(g()*1.25,g()*1.0,g()*1.25));
- if(hit){pos.copy(k).multiplyScalar(.5+.12*(i%3));links[1].push(V(0,0,0),pos.clone())}
- sets[1].push({p:pos,q:face(n),s:hit?1.5:.5,c:hit?C.a:[C.s,C.m,C.v][i%3]});}
-/* agents: one supervisor, four specialists, messages between */
-const hub=[V(0,0,0),V(-2.7,1.35,.5),V(2.7,1.35,-.5),V(-2.5,-1.6,-.5),V(2.5,-1.6,.6)];
-const ball=(o,n,R,c,s)=>{for(let i=0;i<n;i++){const y=1-(i+.5)*2/n,r=Math.sqrt(1-y*y),a=i*2.39996,d=V(Math.cos(a)*r,y,Math.sin(a)*r);sets[2].push({p:d.clone().multiplyScalar(R).add(o),q:face(d),s,c})}};
-ball(hub[0],300,1.18,C.w,.86);for(let i=1;i<5;i++){ball(hub[i],140,.74,[0,C.s,C.v,C.m,C.w][i],.8);links[2].push(hub[0],hub[i])}
-for(let i=0;i<40;i++){const h=hub[1+i%4],f=.42+.032*Math.floor(i/4),d=h.clone();sets[2].push({p:d.multiplyScalar(f),q:face(h),s:i<20?.42:.42,c:C.a,m:1})}
-/* deployment: six containers, 150 surface tiles each */
-[[-1.6,-1.2],[0,-1.2],[1.6,-1.2],[-.8,.3],[.8,.3],[0,1.8]].forEach(([x,y],b)=>{for(let f=0;f<6;f++)for(let i=0;i<25;i++){
- const u=(i%5-2)*P,v=(Math.floor(i/5)-2)*P,h=2.5*P,s=f%2?-1:1,ax=f>>1;
- const p=ax===0?V(s*h,u,v):ax===1?V(u,s*h,v):V(u,v,s*h),n=ax===0?V(s,0,0):ax===1?V(0,s,0):V(0,0,s);
- sets[3].push({p:p.add(V(x,y-.3,0)),q:face(n),s:1,c:ax===2&&v>P?C.a:[C.w,C.m,C.v,C.s,C.w,C.s][b]});}});
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,60),root=new T.Group();root.scale.setScalar(.93);scene.add(root);const floor=new T.GridHelper(26,26,0x46507a,0x2f375a);floor.position.y=-3.1;scene.add(floor);
-scene.add(new T.HemisphereLight(0xffffff,0x4a5384,2.1));const sun=new T.DirectionalLight(0xffffff,1.9);sun.position.set(3,5,8);scene.add(sun);
-const mesh=new T.InstancedMesh(new T.BoxGeometry(.235,.235,.035),new T.MeshLambertMaterial(),N);mesh.frustumCulled=false;root.add(mesh);
-const lines=links.map(l=>{if(!l)return null;const o=new T.LineSegments(new T.BufferGeometry().setFromPoints(l),new T.LineBasicMaterial({color:0xd5dcf7,transparent:true,opacity:0}));root.add(o);return o});
-const cur=sets[0].map(t=>({p:t.p.clone(),q:t.q.clone(),s:t.s,c:t.c.clone()})),dummy=new T.Object3D();
-const tint=()=>{paint();floor.material.vertexColors=false;floor.material.color.set(LOOK.grid);floor.material.needsUpdate=true;lines.forEach(l=>l&&l.material.color.set(LOOK.line));show()};tint();
-const view=[[.5,.16],[.3,.12],[.25,.18],[.6,.34]];
-let ry=.5,rx=.12,dx=0,dy=0,drag=null,last=0,vis=true,snap=calm;
-gl.setClearColor(0,0);gl.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));box.append(gl.domElement);box.classList.add('ready');
-const size=()=>{const w=box.clientWidth,h=box.clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.position.z=Math.max(11.2,13.4/cam.aspect);cam.updateProjectionMatrix();if(calm)draw(0)};
-function draw(t){
- const S=sets[stage];
- for(let i=0;i<N;i++){const a=cur[i],b=S[i],k=snap?1:.045+.05*((i*37%100)/100);
-  let tp=b.p;if(b.m&&!calm){const f=.42+.32*((i*.137+t*.00012)%1);tp=hub[1+(i-860)%4].clone().multiplyScalar(f)}
-  a.p.lerp(tp,k);a.q.slerp(b.q,k);a.s+=(b.s-a.s)*k;a.c.lerp(b.c,k);
-  dummy.position.copy(a.p);dummy.quaternion.copy(a.q);dummy.scale.setScalar(a.s);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,a.c)}
- mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;
- lines.forEach((l,i)=>{if(l){l.material.opacity+=((i===stage?.75:0)-l.material.opacity)*(snap?1:.06);l.visible=l.material.opacity>.01}});
- const e=snap?1:.05,sway=calm?0:Math.sin(t*.0004)*.14;
- ry+=(view[stage][0]+dx+sway-ry)*e;rx+=(view[stage][1]+dy-rx)*e;root.rotation.set(rx,ry,0);gl.render(scene,cam)}
-function loop(t){if(!vis)return;requestAnimationFrame(loop);if(!since)since=t;if(auto&&t-since>6500){since=t;go((stage+1)%4)}if(t-last>12){last=t;draw(t)}}
-show=()=>{if(calm)draw(0)};show();
-box.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,dx,dy];auto=false;box.setPointerCapture(e.pointerId)});
-box.addEventListener('pointermove',e=>{if(!drag)return;dx=drag[2]+(e.clientX-drag[0])*.008;dy=Math.max(-.8,Math.min(.8,drag[3]+(e.clientY-drag[1])*.006));if(calm)draw(0)});
-for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=null);
-const ro=new ResizeObserver(size);ro.observe(box);size();
-if(!calm){vis=false;const io=new IntersectionObserver(([e])=>{const was=vis;vis=e.isIntersecting;if(vis&&!was){since=0;requestAnimationFrame(loop)}});io.observe(box)}
-}
-}
-
-{
-/* the role types itself once; the space is reserved so nothing jumps */
-const el=document.getElementById('typed'),full=el.textContent;
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let n=0;const shown=document.createElement('span'),rest=document.createElement('u');shown.className='c';el.replaceChildren(shown,rest);
-const tick=()=>{shown.textContent=full.slice(0,n);rest.textContent=full.slice(n);if(n++<full.length)setTimeout(tick,75);else setTimeout(()=>shown.className='',1400)};tick()}
-}
-{
-/* 3D background: a rolling field of tiles with sheets floating above it */
-let gl=null;const small=innerWidth<700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-try{if(window.THREE)gl=new THREE.WebGLRenderer({antialias:!small,powerPreference:'low-power'})}catch(e){}
-if(gl){
-const T=THREE,W=small?34:64,D=small?34:44,G=1.15,N=W*D,F=small?26:60,bg=0x1b2033;
-const cv=gl.domElement;cv.id='sky';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
-const scene=new T.Scene();scene.background=new T.Color(bg);scene.fog=new T.Fog(bg,9,42);
-const cam=new T.PerspectiveCamera(52,1,.1,80);
-scene.add(new T.HemisphereLight(0xe6eaff,0x10131f,1.5));const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-6,9,2);scene.add(sun);
-let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const o=new T.Object3D(),mat=()=>new T.MeshLambertMaterial();
-const field=new T.InstancedMesh(new T.BoxGeometry(1,.5,1),mat(),N),sheets=new T.InstancedMesh(new T.BoxGeometry(.62,.84,.03),mat(),F);
-field.frustumCulled=sheets.frustumCulled=false;scene.add(field,sheets);
-const tone=['#262d49','#2c3455','#343d63','#404a76'].map(c=>new T.Color(c)),lit=['#b0404f','#8d3644','#5c6bb0'].map(c=>new T.Color(c));
-const pick=Array.from({length:N},(_,i)=>rnd()<.014?lit[i%3]:tone[Math.floor(rnd()*4)]);
-const fl=[];for(let i=0;i<F;i++){fl.push({x:(rnd()-.5)*34,y:rnd()*15,z:-4-rnd()*24,a:rnd()*6,b:rnd()*6,s:.6+rnd()*.7});}
-const paint=()=>{const L=LOOK;tone.forEach((x,i)=>x.set(L.tone[i]));lit.forEach((x,i)=>x.set(L.lit[i]));scene.background.set(L.bg);scene.fog.color.set(L.bg);pick.forEach((x,i)=>field.setColorAt(i,x));for(let i=0;i<F;i++)sheets.setColorAt(i,[lit[0],lit[2],tone[2],tone[3]][i%4]);field.instanceColor.needsUpdate=sheets.instanceColor.needsUpdate=true};paint();
-let mx=0,my=0,cx=0,cy=0,sc=scrollY,last=0;
-const draw=t=>{
- sc+=(scrollY-sc)*(still?1:.08);cx+=(mx-cx)*.04;cy+=(my-cy)*.04;
- const go=sc*.006,off=go%G,row=Math.floor(go/G),w=t*.00045;
- for(let j=0;j<D;j++)for(let i=0;i<W;i++){const x=(i-W/2+.5)*G,z=6-j*G+off,wz=j+row;
-  const y=Math.sin(i*.34+w)*.75+Math.cos(wz*.3-w*.8)*.85+Math.sin((i+wz)*.17+w*.6)*.7;
-  o.position.set(x,y-4.6,z);o.rotation.set(0,0,0);o.scale.setScalar(1);o.updateMatrix();field.setMatrixAt(j*W+i,o.matrix)}
- field.instanceMatrix.needsUpdate=true;
- fl.forEach((f,i)=>{const y=((f.y+sc*.004*f.s+t*.00012*f.s)%15+15)%15-3.5;o.position.set(f.x,y,f.z);o.rotation.set(f.a+t*.00013,f.b+t*.00017,0);o.scale.setScalar(f.s);o.updateMatrix();sheets.setMatrixAt(i,o.matrix)});
- sheets.instanceMatrix.needsUpdate=true;
- cv.style.opacity=(.75-.4*Math.min(1,sc/(innerHeight*.8)));
- cam.position.set(cx*2.2,1.7-cy*.9,9);cam.lookAt(cx*.6,-.4,-8);gl.render(scene,cam)};
-const size=()=>{gl.setPixelRatio(Math.min(devicePixelRatio,small?1:1.5));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(still)draw(0)};
+const T=THREE,cv=gl.domElement;cv.id='net';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,80),net=new T.Group(),tilt=new T.Group();cam.position.z=11;tilt.add(net);scene.add(tilt);
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ice=new T.Color('#8fdcf2'),deep=new T.Color('#2f8fb0'),peach=new T.Color('#ffb48f'),white=new T.Color('#ffffff');
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.22,'#ffffffd0');g.addColorStop(.5,'#ffffff30');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+const points=(pos,col,size,opacity)=>{const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(pos,3));b.setAttribute('color',new T.Float32BufferAttribute(col,3));return new T.Points(b,new T.PointsMaterial({size,map:dot,vertexColors:true,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending}))};
+/* layers of nodes along the x axis */
+const counts=small?[12,20,26,20,9,1]:[16,30,42,34,14,1],radii=[1.5,2.15,2.55,2.1,1.2,0],layers=counts.map((n,l)=>Array.from({length:n},(_,i)=>{const r=radii[l]*Math.sqrt((i+.5)/n),a=i*2.39996+l;return new T.Vector3((l-2.5)*1.25+(rnd()-.5)*.1,Math.sin(a)*r,Math.cos(a)*r)}));
+const tone=x=>x<0?deep.clone().lerp(ice,1+x/3.2):ice.clone().lerp(peach,Math.min(1,x/2.6));
+const pos=[],col=[];layers.flat().forEach(p=>{const c=tone(p.x);pos.push(p.x,p.y,p.z);col.push(c.r,c.g,c.b)});
+net.add(points(pos,col,.34,1));
+/* links to the nearest nodes of the next layer */
+const lp=[],lc=[],out=new Map();
+layers.slice(0,-1).forEach((A,l)=>A.forEach(p=>{const s=radii[l+1]/(radii[l]||1),to=layers[l+1].map(q=>[(q.y-p.y*s)**2+(q.z-p.z*s)**2,q]).sort((x,y)=>x[0]-y[0]).slice(0,3).map(x=>x[1]);out.set(p,to);to.forEach(q=>{for(const v of[p,q]){const c=tone(v.x);lp.push(v.x,v.y,v.z);lc.push(c.r,c.g,c.b)}})}));
+const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));lg.setAttribute('color',new T.Float32BufferAttribute(lc,3));
+net.add(new T.LineSegments(lg,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.3,depthWrite:false,blending:T.AdditiveBlending})));
+/* the answer */
+const end=layers[5][0],glow=new T.Sprite(new T.SpriteMaterial({map:dot,color:'#ff9a6b',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));glow.position.copy(end);net.add(glow);
+const gem=new T.Mesh(new T.IcosahedronGeometry(.2,1),new T.MeshBasicMaterial({color:'#ffd9c4'}));gem.position.copy(end);net.add(gem);
+/* signals */
+const any=a=>a[Math.floor(rnd()*a.length)],start=()=>{const p=any(layers[0]);return[p,any(out.get(p))]};
+const M=small?40:80,msg=Array.from({length:M},()=>{let e=start();for(let k=Math.floor(rnd()*4);k--;)e=[e[1],any(out.get(e[1]))];return{e,t:rnd(),v:.7+rnd()*.6}}),mp=points(new Array(M*3).fill(0),new Array(M*3).fill(1),.3,1);net.add(mp);
+/* stars */
+const sp=[],sc=[];for(let i=0;i<(small?220:520);i++){sp.push((rnd()-.5)*44,(rnd()-.5)*28,-6-rnd()*22);const b=.25+rnd()*.5;sc.push(b*.8,b*.95,b)}const stars=points(sp,sc,.1,.9);scene.add(stars);
+let mx=0,my=0,cx=0,cy=0,sy=scrollY,last=0,wide=true;
+const draw=(t,dt)=>{
+ sy+=(scrollY-sy)*(still?1:.09);cx+=(mx-cx)*.05;cy+=(my-cy)*.05;const f=Math.min(1,sy/(innerHeight*.9));
+ tilt.position.set(wide?2.55+f*.6:-.15,wide?.1:.6-f*.4,0);tilt.scale.setScalar(wide?.86-f*.04:.6);
+ cv.style.opacity=wide?1-f*.72:.42-f*.18;
+ net.rotation.x=t*.00011+sy*.0011;tilt.rotation.set(cy*.14,-.55+cx*.3,.06);const g=1.9+Math.sin(t*.002)*.25;glow.scale.setScalar(g);
+ const A=mp.geometry.attributes.position;msg.forEach((m,i)=>{m.t+=m.v*dt;if(m.t>1){const next=out.get(m.e[1]);m.e=next?[m.e[1],any(next)]:start();m.t=0}const [p,q]=m.e;A.setXYZ(i,p.x+(q.x-p.x)*m.t,p.y+(q.y-p.y)*m.t,p.z+(q.z-p.z)*m.t)});A.needsUpdate=true;
+ stars.position.set(-cx*.5,sy*.0012+cy*.3,0);gl.render(scene,cam)};
+const size=()=>{wide=innerWidth>=820;gl.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.position.z=wide?Math.max(11,17.5/cam.aspect):13;cam.updateProjectionMatrix();if(still)draw(0,0)};
 addEventListener('resize',size);size();
-if(still)addEventListener('scroll',()=>draw(0),{passive:true});
+if(still)addEventListener('scroll',()=>draw(0,0),{passive:true});
 else{addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
- const loop=t=>{requestAnimationFrame(loop);if(t-last>(small?32:15)){last=t;draw(t)}};requestAnimationFrame(loop)}
+ const loop=t=>{requestAnimationFrame(loop);if(t-last>14){draw(t,Math.min(.05,(t-last)/1000));last=t}};requestAnimationFrame(loop)}
 }
 }
