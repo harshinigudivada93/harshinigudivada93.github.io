@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),K=['#8fdcf2','#ffb48f','#9fe3c4','#f3d08a'];
 const cases=[
-{t:'Clinical documentation assistant',m:'Healthcare, 2024 to present',
+{t:'Clinical documentation assistant',m:'Vatica Health, 2024 to present',
  w:'Reviewers need evidence for Medicare risk adjustment coding, and it is spread across encounter notes and lab results. I led development of an agentic assistant that finds the evidence, drafts summaries and cites its sources.',
  r:'Releases are gated on quality thresholds tied to CMS compliance and RADV audit readiness.',
  s:[['Clinical records','Encounter notes and lab results, with PHI redaction guardrails.'],
@@ -10,7 +10,7 @@ const cases=[
  ['Evaluation','Ragas, TruLens and LLM-as-a-judge score each release. Weak answers go to clinician review.'],
  ['Deployment','Amazon Bedrock AgentCore and EKS, with OpenTelemetry traces of every agent decision and tool call.']],
  k:'Python, FastAPI, TypeScript, AWS Bedrock, LangGraph, Strands Agents, MCP, LlamaIndex, SageMaker, GitHub Actions'},
-{t:'Policy assistant for caseworkers',m:'State government, from 2023',
+{t:'Policy assistant for caseworkers',m:'State of Minnesota, from 2023',
  w:'Caseworkers had to search long policy manuals to answer eligibility questions. I built a generative AI assistant that answers from approved policy text and shows the citation.',
  r:'Resident data stayed inside the state’s own Azure tenant.',
  s:[['Policy manuals','Approved source documents, updated by the policy owners.'],
@@ -19,7 +19,7 @@ const cases=[
  ['Review','Flask tools let policy owners flag wrong answers and correct the source. Every prompt and response is logged for audit.'],
  ['Deployment','Containers on Azure Kubernetes Service behind Azure API Management, released through Azure DevOps.']],
  k:'Python, Azure OpenAI Service, Semantic Kernel, Azure Cognitive Search, Flask, Docker, AKS'},
-{t:'Document intake and case routing',m:'State government, 2021 to 2024',
+{t:'Document intake and case routing',m:'State of Minnesota, 2021 to 2024',
  w:'Scanned forms for benefits and licensing arrived in many formats and were passed between teams by hand. I built an event-driven pipeline that reads each document and sends it to the right queue.',
  r:'The pipeline reduced case backlog and manual handoffs between teams.',
  s:[['Upload','Scanned forms land in Azure Blob Storage and raise a Service Bus event.'],
@@ -28,7 +28,7 @@ const cases=[
  ['Routing','Azure Functions send each case to the correct queue for caseworkers and eligibility specialists.'],
  ['Monitoring','Drift alerts trigger retraining when new document types lower accuracy.']],
  k:'Python, Azure Machine Learning, Azure Functions, Service Bus, Form Recognizer, Hugging Face Transformers, MLflow'},
-{t:'Trade settlement risk platform',m:'Global banking, 2019 to 2021',
+{t:'Trade settlement risk platform',m:'BNY Mellon, 2019 to 2021',
  w:'Settlement failures needed to be caught earlier across custody, asset servicing and treasury operations. I delivered the machine learning platform that scores the risk, along with the release process around it.',
  r:'Model release cycles went from several weeks to 3 days.',
  s:[['Ingestion','SWIFT messages, custody transactions and market reference data, checked for quality on the way into Amazon S3.'],
@@ -60,11 +60,11 @@ const sk={'Generative AI and agents':'Claude, GPT-4, Llama, Mistral Large, Amazo
 'Engineering and operations':'Python, TypeScript, FastAPI, Flask, Docker, Kubernetes, CI/CD, MLflow, Airflow, CloudWatch, OpenTelemetry, pytest'};
 $('sk').innerHTML=Object.entries(sk).map(([a,b])=>`<div class="card"><h3>${a}</h3>${chips(b)}</div>`).join('');
 const jobs=[
-['May 2024 to present','Senior AI Engineer (Full Stack)','Healthcare company, Georgia',['Lead an agentic clinical documentation assistant on AWS Bedrock with LangGraph and Strands agents.','Build MCP servers that give agents audited, PHI-safe access to EHR lookup, code search and payer policy tools.','Gate every release on faithfulness, relevance and hallucination scores from golden datasets.']],
-['Jul 2021 to Apr 2024','Senior AI/ML Engineer','State government agency, Minnesota',['Introduced a GPT-4 policy assistant that gives caseworkers cited answers to eligibility questions.','Built event-driven document intake with OCR and classification, reducing case backlog and manual handoffs.','Protected resident data with single sign-on, role-based access, masking and audit logging.']],
-['Apr 2019 to Jun 2021','Machine Learning Engineer','Global bank, Pennsylvania',['Delivered a risk analytics platform for early detection of trade settlement failures.','Cut model release cycles from several weeks to 3 days with automated retraining and scoring.','Trained autoencoders that flag unusual payment patterns for AML and fraud monitoring.']],
-['Aug 2017 to Mar 2019','Data Science Engineer','Global retail and restaurant brand, Washington',['Built store-level demand forecasts that supported inventory and labor planning.','Modeled customer churn and offer response for the loyalty program, and ran A/B tests for national rollouts.']],
-['Jul 2015 to Jul 2017','Python Developer','Biopharmaceutical company, Bengaluru',['Built REST APIs and ETL jobs for manufacturing, quality and laboratory systems.','Enforced validation rules and audit trails for GxP and 21 CFR Part 11 compliance.']]];
+['May 2024 to present','Senior AI Engineer (Full Stack)','Vatica Health, Alpharetta, GA',['Lead an agentic clinical documentation assistant on AWS Bedrock with LangGraph and Strands agents.','Build MCP servers that give agents audited, PHI-safe access to EHR lookup, code search and payer policy tools.','Gate every release on faithfulness, relevance and hallucination scores from golden datasets.']],
+['Jul 2021 to Apr 2024','Senior AI/ML Engineer','State of Minnesota, St. Paul, MN',['Introduced a GPT-4 policy assistant that gives caseworkers cited answers to eligibility questions.','Built event-driven document intake with OCR and classification, reducing case backlog and manual handoffs.','Protected resident data with single sign-on, role-based access, masking and audit logging.']],
+['Apr 2019 to Jun 2021','Machine Learning Engineer','BNY Mellon, Pittsburgh, PA',['Delivered a risk analytics platform for early detection of trade settlement failures.','Cut model release cycles from several weeks to 3 days with automated retraining and scoring.','Trained autoencoders that flag unusual payment patterns for AML and fraud monitoring.']],
+['Aug 2017 to Mar 2019','Data Science Engineer','Starbucks, Seattle, WA',['Built store-level demand forecasts that supported inventory and labor planning.','Modeled customer churn and offer response for the loyalty program, and ran A/B tests for national rollouts.']],
+['Jul 2015 to Jul 2017','Python Developer','Biocon, Bengaluru, India',['Built REST APIs and ETL jobs for manufacturing, quality and laboratory systems.','Enforced validation rules and audit trails for GxP and 21 CFR Part 11 compliance.']]];
 $('jobs').innerHTML=jobs.map(j=>`<li class="job"><time>${j[0]}</time><div><h3>${j[1]}</h3><p class="org">${j[2]}</p><ul>${j[3].map(x=>`<li>${x}</li>`).join('')}</ul></div></li>`).join('')+'<li class="job"><time>Education</time><div><h3>Bachelor’s in Information Technology</h3><p class="org">Sathyabama Institute of Science and Technology</p></div></li>';
 }
 
